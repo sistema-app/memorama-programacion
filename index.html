@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Memorama Programación</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /* ==========================
+           ESTILOS GENERALES
+        =========================== */
+        :root {
+            --bg-main: #050816;
+            --bg-card: #0f172a;
+            --bg-card-front: #020617;
+            --accent: #22d3ee;
+            --accent-soft: rgba(34,211,238,0.15);
+            --accent-strong: #38bdf8;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --danger: #f97373;
+            --success: #4ade80;
+            --border-radius-lg: 18px;
+            --shadow-soft: 0 18px 40px rgba(15,23,42,0.8);
+            --transition-fast: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1100px;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.12), transparent 50%),
+                        radial-gradient(circle at bottom right, rgba(129,140,248,0.12), transparent 50%),
+                        #020617;
+            border-radius: 24px;
+            padding: 1.8rem 1.5rem 1.6rem;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148,163,184,0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glow decorativo */
+        .app-container::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 10% 0%, rgba(59,130,246,0.13), transparent 55%),
+                radial-gradient(circle at 90% 100%, rgba(45,212,191,0.10), transparent 55%);
+            opacity: 0.7;
+            z-index: -1;
+        }
+
+        /* ==========================
+           ENCABEZADO
+        =========================== */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.3rem;
+        }
+
+        .title-block {
+            max-width: 540px;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 3vw, 1.9rem);
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h1 span.accent {
+            background: linear-gradient(120deg, #22d3ee, #38bdf8, #a855f7);
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            margin-top: 0.3rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(148,163,184,0.4);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: radial-gradient(circle, var(--accent), transparent 60%);
+            box-shadow: 0 0 8px rgba(56,189,248,0.8);
+        }
+
+        /* ==========================
+           PANEL DE ESTADÍSTICAS
+        =========================== */
+        .stats-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .stat-card {
+            min-width: 130px;
+            padding: 0.4rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        #stat-score {
+            color: var(--success);
+        }
+
+        #stat-attempts {
+            color: var(--accent-strong);
+        }
+
+        #stat-time {
+            color: #e5e7eb;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: radial-gradient(circle at 0 0, #22d3ee, #0ea5e9);
+            color: #0b1120;
+            box-shadow: 0 10px 25px rgba(56,189,248,0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 14px 35px rgba(56,189,248,0.55);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 6px 14px rgba(56,189,248,0.4);
+        }
+
+        /* ==========================
+           TABLERO DE JUEGO
+        =========================== */
+        .game-wrapper {
+            margin-top: 1.2rem;
+        }
+
+        .helper-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .helper-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+        }
+
+        .game-board {
+            display: grid;
+            gap: 0.8rem;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        }
+
+        .memory-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            perspective: 900px;
+            cursor: pointer;
+        }
+
+        .memory-card.disabled {
+            pointer-events: none;
+        }
+
+        .card-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: var(--border-radius-lg);
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.2, 0.65, 0.35, 1.3);
+            box-shadow: 0 16px 30px rgba(15,23,42,0.9);
+        }
+
+        .memory-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(148,163,184,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.7rem;
+            text-align: center;
+        }
+
+        .card-front {
+            background: radial-gradient(circle at top left, rgba(34,211,238,0.2), transparent 55%),
+                        radial-gradient(circle at bottom right, rgba(168,85,247,0.2), transparent 55%),
+                        var(--bg-card-front);
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .card-front::before {
+            content: "</>";
+            font-size: 0.9rem;
+            position: absolute;
+            bottom: 0.45rem;
+            right: 0.7rem;
+            opacity: 0.4;
+        }
+
+        .card-back {
+            background: radial-gradient(circle at 0 0, rgba(56,189,248,0.24), transparent 55%),
+                        radial-gradient(circle at 100% 100%, rgba(59,130,246,0.2), transparent 55%),
+                        var(--bg-card);
+            transform: rotateY(180deg);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 0.4rem;
+            left: 0.5rem;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--accent-soft);
+        }
+
+        .memory-card.matched .card-inner {
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.5), 0 0 24px rgba(34,197,94,0.8);
+        }
+
+        .memory-card.matched .card-back {
+            border-color: rgba(74,222,128,0.9);
+        }
+
+        /* Animaciones de feedback */
+        .memory-card.correct-anim .card-inner {
+            animation: correctPulse 0.5s ease-out;
+        }
+
+        .memory-card.wrong-anim .card-inner {
+            animation: wrongShake 0.35s ease-out;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.05); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-6px); }
+            50% { transform: rotateY(180deg) translateX(6px); }
+            75% { transform: rotateY(180deg) translateX(-4px); }
+            100% { transform: rotateY(180deg) translateX(0); }
+        }
+
+        /* ==========================
+           MENSAJE DE VICTORIA
+        =========================== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            pointer-events: none;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .overlay.visible {
+            pointer-events: auto;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .overlay-content {
+            max-width: 420px;
+            width: 100%;
+            background: rgba(15,23,42,0.98);
+            border-radius: 20px;
+            border: 1px solid rgba(56,189,248,0.5);
+            padding: 1.3rem 1.4rem;
+            text-align: center;
+            box-shadow: 0 22px 55px rgba(15,23,42,0.95);
+        }
+
+        .overlay-title {
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .overlay-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.9rem;
+        }
+
+        .overlay-stats {
+            display: flex;
+            justify-content: center;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(148,163,184,0.4);
+        }
+
+        .badge strong {
+            color: var(--accent-strong);
+        }
+
+        @media (max-width: 700px) {
+            .app-container {
+                padding: 1.3rem 1rem 1.3rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-panel {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="title-block">
+            <div class="pill">
+                <span class="pill-dot"></span>
+                Juego de memoria · Programación básica
+            </div>
+            <div class="pill">
+                <span class="pill-dot"></span>
+                Developed by | Jonathan López 🌐
+            </div>
+            <h1>
+                Memorama
+                <span class="accent">Programación básica</span>
+            </h1>
+            <p class="subtitle">
+                Haz clic en las cartas para encontrar los conceptos pares. Refuerza tus conocimientos de
+                Programación básica mientras juegas.
+            </p>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Puntuación</div>
+                    <div id="stat-score" class="stat-value">0</div>
+                </div>
+                <span>⭐</span>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Intentos</div>
+                    <div id="stat-attempts" class="stat-value">0</div>
+                </div>
+                <span>🧠</span>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Tiempo</div>
+                    <div id="stat-time" class="stat-value">00:00</div>
+                </div>
+                <span>⏱</span>
+            </div>
+            <button id="btn-restart" class="btn" type="button">
+                🔁 Reiniciar
+            </button>
+        </div>
+    </div>
+
+    <div class="game-wrapper">
+        <div class="helper-text">
+            <span class="helper-dot"></span>
+            Encuentra todas las parejas de conceptos para ganar la partida. Las cartas se barajan en cada reinicio.
+        </div>
+        <div id="game-board" class="game-board">
+            <!-- Las cartas se generan dinámicamente con JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Overlay de victoria -->
+<div id="win-overlay" class="overlay hidden">
+    <div class="overlay-content">
+        <h2 class="overlay-title">🎉 ¡Excelente trabajo!</h2>
+        <p class="overlay-subtitle">
+            Completaste el memorama de conceptos de programación básica.
+        </p>
+        <div class="overlay-stats">
+            <div class="badge">Puntuación: <strong id="overlay-score">0</strong></div>
+            <div class="badge">Intentos: <strong id="overlay-attempts">0</strong></div>
+            <div class="badge">Tiempo: <strong id="overlay-time">00:00</strong></div>
+        </div>
+        <button id="btn-play-again" class="btn" type="button">
+            Jugar de nuevo
+        </button>
+    </div>
+</div>
+
+<script>
+/* ============================================
+   MEMORAMA POO & PANDAS
+   Lógica principal del juego
+============================================ */
+
+/*
+    📌 Para agregar más conceptos:
+    Solo edita el arreglo "concepts" y agrega nuevos textos.
+    El juego generará automáticamente los pares de cartas.
+*/
+const concepts = [
+    "POO",
+    "Clase",
+    "Objeto",
+    "Instancia",
+    "Metodo",
+    "Atributo",
+    "Variable",
+    "Entero",
+    "Cadena",
+    "Double",
+    "Boolean",
+    "Arreglo",
+    "Ventana",
+    "Frontend",
+    "Backend"
+];
+
+const gameBoard = document.getElementById("game-board");
+const statScore = document.getElementById("stat-score");
+const statAttempts = document.getElementById("stat-attempts");
+const statTime = document.getElementById("stat-time");
+
+const winOverlay = document.getElementById("win-overlay");
+const overlayScore = document.getElementById("overlay-score");
+const overlayAttempts = document.getElementById("overlay-attempts");
+const overlayTime = document.getElementById("overlay-time");
+
+const btnRestart = document.getElementById("btn-restart");
+const btnPlayAgain = document.getElementById("btn-play-again");
+
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+
+let score = 0;
+let attempts = 0;
+let matchesFound = 0;
+let totalPairs = concepts.length;
+
+let timerInterval = null;
+let elapsedSeconds = 0;
+let gameStarted = false;
+
+/* --------------------------------------------
+   Utilidad: barajar un arreglo (Fisher–Yates)
+--------------------------------------------- */
+function shuffleArray(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+/* --------------------------------------------
+   Formatear tiempo en mm:ss
+--------------------------------------------- */
+function formatTime(seconds) {
+    const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const s = String(seconds % 60).padStart(2, "0");
+    return `${m}:${s}`;
+}
+
+/* --------------------------------------------
+   Inicializar / Reiniciar juego
+--------------------------------------------- */
+function initGame() {
+    // Reiniciar estado
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+    score = 0;
+    attempts = 0;
+    matchesFound = 0;
+    totalPairs = concepts.length;
+    gameStarted = false;
+    elapsedSeconds = 0;
+    statTime.textContent = "00:00";
+    statScore.textContent = "0";
+    statAttempts.textContent = "0";
+    stopTimer();
+
+    // Limpiar tablero
+    gameBoard.innerHTML = "";
+
+    // Crear pares de cartas a partir de los conceptos
+    const duplicatedConcepts = [...concepts, ...concepts];
+    const shuffled = shuffleArray(duplicatedConcepts);
+
+    // Generar HTML de cada carta
+    shuffled.forEach((concept, index) => {
+        const card = document.createElement("div");
+        card.classList.add("memory-card");
+        card.dataset.concept = concept;
+        card.dataset.index = index; // por si es útil
+
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-face card-front">
+                    ?
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-tag">Concepto</span>
+                    <span>${concept}</span>
+                </div>
+            </div>
+        `;
+
+        card.addEventListener("click", onCardClicked);
+        gameBoard.appendChild(card);
+    });
+
+    hideWinOverlay();
+}
+
+/* --------------------------------------------
+   Manejo de clic en una carta
+--------------------------------------------- */
+function onCardClicked() {
+    // Evitar interacción si el tablero está bloqueado
+    if (lockBoard) return;
+
+    // Si aún no hemos empezado oficialmente, arrancar timer
+    if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+    }
+
+    // Evitar que se vuelva a seleccionar la misma carta
+    if (this === firstCard) return;
+
+    // Voltear carta
+    this.classList.add("flipped");
+
+    if (!firstCard) {
+        // Primera carta seleccionada
+        firstCard = this;
+        return;
+    }
+
+    // Segunda carta seleccionada
+    secondCard = this;
+    attempts++;
+    statAttempts.textContent = attempts.toString();
+
+    checkForMatch();
+}
+
+/* --------------------------------------------
+   Verificar si las cartas coinciden
+--------------------------------------------- */
+function checkForMatch() {
+    const isMatch = firstCard.dataset.concept === secondCard.dataset.concept;
+
+    if (isMatch) {
+        handleCorrectMatch();
+    } else {
+        handleWrongMatch();
+    }
+}
+
+/* --------------------------------------------
+   Caso: ¡Match correcto!
+--------------------------------------------- */
+function handleCorrectMatch() {
+    // Animación de acierto
+    firstCard.classList.add("correct-anim");
+    secondCard.classList.add("correct-anim");
+
+    // Evitar más clics en estas cartas
+    firstCard.classList.add("matched");
+    secondCard.classList.add("matched");
+    firstCard.classList.add("disabled");
+    secondCard.classList.add("disabled");
+
+    // Actualizar puntuación
+    score += 10;  // puedes ajustar el valor
+    statScore.textContent = score.toString();
+
+    matchesFound++;
+
+    resetTurn();
+
+    // ¿Se encontraron todas las parejas?
+    if (matchesFound === totalPairs) {
+        stopTimer();
+        showWinOverlay();
+    }
+}
+
+/* --------------------------------------------
+   Caso: No hay match (cartas diferentes)
+--------------------------------------------- */
+function handleWrongMatch() {
+    lockBoard = true;
+
+    // Animación rápida de error
+    firstCard.classList.add("wrong-anim");
+    secondCard.classList.add("wrong-anim");
+
+    // Después de un pequeño delay, voltear de nuevo
+    setTimeout(() => {
+        firstCard.classList.remove("flipped", "wrong-anim");
+        secondCard.classList.remove("flipped", "wrong-anim");
+        resetTurn();
+    }, 700);
+}
+
+/* --------------------------------------------
+   Resetear selección de cartas
+--------------------------------------------- */
+function resetTurn() {
+    [firstCard, secondCard] = [null, null];
+    lockBoard = false;
+}
+
+/* --------------------------------------------
+   Timer
+--------------------------------------------- */
+function startTimer() {
+    stopTimer(); // seguridad
+    timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        statTime.textContent = formatTime(elapsedSeconds);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+/* --------------------------------------------
+   Overlay de victoria
+--------------------------------------------- */
+function showWinOverlay() {
+    overlayScore.textContent = score.toString();
+    overlayAttempts.textContent = attempts.toString();
+    overlayTime.textContent = formatTime(elapsedSeconds);
+
+    winOverlay.classList.remove("hidden");
+    // forzar reflujo para permitir transición
+    void winOverlay.offsetWidth;
+    winOverlay.classList.add("visible");
+}
+
+function hideWinOverlay() {
+    winOverlay.classList.add("hidden");
+    winOverlay.classList.remove("visible");
+}
+
+/* --------------------------------------------
+   Eventos de botones
+--------------------------------------------- */
+btnRestart.addEventListener("click", () => {
+    initGame();
+});
+
+btnPlayAgain.addEventListener("click", () => {
+    initGame();
+});
+
+/* --------------------------------------------
+   Iniciar juego al cargar la página
+--------------------------------------------- */
+window.addEventListener("DOMContentLoaded", () => {
+    initGame();
+});
+</script>
+
+</body>
+</html
